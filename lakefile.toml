@@ -1,6 +1,6 @@
 name = "gram_trace"
 version = "0.1.0"
-defaultTargets = ["GramTrace"]
+defaultTargets = ["GramTrace", "EllipsoidMetric"]
 
 [leanOptions]
 autoImplicit = false
@@ -12,3 +12,6 @@ rev = "0df444a360eaa60ab8c11dca51a86af692955474"
 
 [[lean_lib]]
 name = "GramTrace"
+
+[[lean_lib]]
+name = "EllipsoidMetric"

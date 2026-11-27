@@ -19,13 +19,22 @@ $\operatorname{rank}G=\#\{\lambda_i\neq0\}$.
 | `[L-known]` | Block optimum versus a single ball: $\sum_jD_j\sqrt{T_j}\le\sqrt{\sum D_j^2}\,\sqrt{\sum T_j}$ | `block_le_global` |
 | `[L-known]` | Gram of outer-product gradients: $\langle\mathrm{vec}(r_tx_t^\top),\mathrm{vec}(r_sx_s^\top)\rangle=(r_t^\top r_s)(x_t^\top x_s)$ | `gram_outer` |
 
-## Scope
+## The matrix optimum ([`EllipsoidMetric.lean`](EllipsoidMetric.lean))
 
-The full matrix statement
-$\inf_{A\succ0}\tfrac12\sup_{e\in R^{1/2}B_2}e^\top Ae+\tfrac12\operatorname{tr}(A^{-1}G)=\sqrt{\operatorname{tr}(RG)}$
-reduces, through $M=R^{1/2}AR^{1/2}$ and its largest eigenvalue, to the scalar step proved here.
-That reduction is **open** in this repository: it is not formalized yet. When $G=0$ the
-infimum is approached and never attained, which is the singular case above.
+With $R=S^2$ ($S$ symmetric, invertible), $M=SAS$, $K=SGS$ and spectral data $M=U\operatorname{diag}(\mu)U^\top$
+($U^\top U=I$, $\mu>0$), which the spectral theorem provides for every positive definite $M$:
+
+| Class | Statement | Lean name |
+|-------|-----------|-----------|
+| `[L-known]` | Change of variables $e=Sv$: $\sup_{e\in S B_2}e^\top Ae=\sup_{\lVert v\rVert\le1}v^\top Mv$; $A^{-1}=SM^{-1}S$; $\operatorname{tr}(A^{-1}G)=\operatorname{tr}(M^{-1}K)$; $\operatorname{tr}(RG)=\operatorname{tr}K$ | `reduce_quadratic`, `reduce_inverse`, `reduce_trace_inv`, `reduce_trace` |
+| `[L-known]` | Rayleigh: $v^\top Mv\le\lambda_{\max}$ on the unit ball, attained at a unit eigenvector | `quad_le_lmax`, `quad_attained` |
+| `[L-known]` | $\operatorname{tr}K\le\lambda_{\max}\operatorname{tr}(M^{-1}K)$ for every PSD $K$ | `trace_le_lmax_mul` |
+| `[L-known]` | **Lower bound** $\sqrt{\operatorname{tr}(RG)}\le\tfrac12\lambda_{\max}(M)+\tfrac12\operatorname{tr}(M^{-1}K)=J(A)$ | `metric_ge` |
+| `[L-known]` | **Equality** at $M=\sqrt{\operatorname{tr}K}\,I$, i.e. $A^*=\sqrt{\operatorname{tr}(RG)}\,R^{-1}$ | `metric_attained` |
+
+Together with the singular case above, where for $G=0$ the infimum is $0$ and is not attained, this
+gives $\inf_{A\succ0}J(A)=\sqrt{\operatorname{tr}(RG)}$ in full matrix form. It was the open item of the
+previous version.
 
 ## Verify
 
