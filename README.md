@@ -4,7 +4,7 @@ Lean 4 + Mathlib proofs of **trace bounds for Gram matrices** and of the one-dim
 the **ellipsoidal metric optimum**, including the singular and product-of-balls cases.
 
 Every statement is proved by the Lean kernel with no `sorry`, no warnings, and
-only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. All of them are in
+only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The trace statements are in
 [`GramTrace.lean`](GramTrace.lean). Eigenvalues $\lambda_i\ge0$ of a PSD Gram matrix $G$ satisfy
 $\operatorname{tr}G=\sum\lambda_i$, $\operatorname{tr}\sqrt G=\sum\sqrt{\lambda_i}$ and
 $\operatorname{rank}G=\#\{\lambda_i\neq0\}$.
@@ -36,10 +36,34 @@ Together with the singular case above, where for $G=0$ the infimum is $0$ and is
 gives $\inf_{A\succ0}J(A)=\sqrt{\operatorname{tr}(RG)}$ in full matrix form. It was the open item of the
 previous version.
 
+## Weighted reader energy ([`ObligationEnergy.lean`](ObligationEnergy.lean))
+
+For a finite family of real matrices $A_i$ and weights $w_i>0$, the energy
+$E(e)=\sum_i w_i\|A_i e\|_2^2$ measures simultaneous deviations. Each summand is
+nonnegative, so a single reader is controlled by its own weight. A supplied
+diagonal factor $P^\top\operatorname{diag}(v)P$ evaluates the energy by first
+computing $Pe$ and then accumulating the weighted squares.
+
+| Class | Statement | Lean name |
+|-------|-----------|-----------|
+| `[L-known]` | $e^\top(\sum_i w_i A_i^\top A_i)e=E(e)$ | `gram_energy` |
+| `[L-known]` | $\ker(\sum_i w_i A_i^\top A_i)=\bigcap_i\ker A_i$ for positive weights | `kernel_eq_intersection` |
+| `[L-known]` | $E(e)\le \epsilon^2$ implies $\|A_i e\|_2\le\epsilon/\sqrt{w_i}$ for $\epsilon\ge 0$ | `square_root_reader_bound` |
+| `[L]` | A matching positive diagonal factor shares the simultaneous zero directions of the original readers | `factor_energy`, `pooled_zero_iff` |
+| Refuted | Unit energy bounds every reader's length by one. Weight $1/4$ can permit length two | `rare_reader_example` |
+| Refuted | A direction hidden from a present reader stays hidden under arbitrary transitions | `future_visible_direction` |
+
+The normalization and kernel claims include finite families with empty index types.
+The positive factor is an explicit hypothesis. Its discovery cost and the cost of
+applying $P$ depend on the reader family. For prefix-sum readers, the same energy
+can be evaluated with one running sum even though the reader matrix has full
+rank. Verify the arithmetic and operation counts with `python scripts/check_prefix_energy.py`.
+
 ## Verify
 
 ```bash
 lake exe cache get
+lake --wfail build
 scripts/audit.sh            # compiles each file and checks sorry, warnings and axioms
 ```
 
